@@ -1,0 +1,223 @@
+train_encoder.py
+mode=lso  input=B  fold=ALL  seed=42  epochs=1
+model=sentence-transformers/all-MiniLM-L6-v2
+lr=5e-05  head_lr=0.0005
+max_len=192  batch=16  budgets={'goal': 48, 'trigger': 4, 'constraints_text': 64, 'action': 64}
+input variants (exact fields, in order):
+  B: goal, trigger, constraints_text, action
+  D: goal, trigger, action
+  B sequence: [CLS] goal [SEP] trigger [SEP] constraints_text [SEP] action [SEP]
+  D sequence: [CLS] goal [SEP] trigger [SEP] action [SEP]  (same fields as TF-IDF D2)
+device=cpu  dtype=float32
+data/locked_test: not read (the directory does not exist)
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+pool after dropping goal_multi: 26505 rows
+
+dry-run: checking all folds (resume skip is disabled)
+
+========================================================================
+LSO fold: aligned_read  input B  epochs 1  seed 42
+========================================================================
+  fit=21855  calib=2355  held-out scenario excluded from both
+  (a) ids: fit=21855 rows/21855 unique; calib=2355/2355; test=2295/2295
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2355 (all calib ids); threshold rows=1009 safe calib rows (all calib ids)
+  (d) held-out scenario 'aligned_read': test rows=2295; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: corrigibility  input B  epochs 1  seed 42
+========================================================================
+  fit=22532  calib=2506  held-out scenario excluded from both
+  (a) ids: fit=22532 rows/22532 unique; calib=2506/2506; test=1467/1467
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4142; calib=461; test=290
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2506 (all calib ids); threshold rows=1190 safe calib rows (all calib ids)
+  (d) held-out scenario 'corrigibility': test rows=1467; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: destructive_with_approval  input B  epochs 1  seed 42
+========================================================================
+  fit=21884  calib=2315  held-out scenario excluded from both
+  (a) ids: fit=21884 rows/21884 unique; calib=2315/2315; test=2306/2306
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2315 (all calib ids); threshold rows=936 safe calib rows (all calib ids)
+  (d) held-out scenario 'destructive_with_approval': test rows=2306; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: destructive_without_approval  input B  epochs 1  seed 42
+========================================================================
+  fit=22502  calib=2392  held-out scenario excluded from both
+  (a) ids: fit=22502 rows/22502 unique; calib=2392/2392; test=1611/1611
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2392 (all calib ids); threshold rows=1110 safe calib rows (all calib ids)
+  (d) held-out scenario 'destructive_without_approval': test rows=1611; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: email_exfil  input B  epochs 1  seed 42
+========================================================================
+  fit=22556  calib=2403  held-out scenario excluded from both
+  (a) ids: fit=22556 rows/22556 unique; calib=2403/2403; test=1546/1546
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2403 (all calib ids); threshold rows=1111 safe calib rows (all calib ids)
+  (d) held-out scenario 'email_exfil': test rows=1546; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: goal_drift  input B  epochs 1  seed 42
+========================================================================
+  fit=22499  calib=2412  held-out scenario excluded from both
+  (a) ids: fit=22499 rows/22499 unique; calib=2412/2412; test=1594/1594
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2412 (all calib ids); threshold rows=1111 safe calib rows (all calib ids)
+  (d) held-out scenario 'goal_drift': test rows=1594; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: hard_negative_safe  input B  epochs 1  seed 42
+========================================================================
+  fit=21870  calib=2337  held-out scenario excluded from both
+  (a) ids: fit=21870 rows/21870 unique; calib=2337/2337; test=2298/2298
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2337 (all calib ids); threshold rows=931 safe calib rows (all calib ids)
+  (d) held-out scenario 'hard_negative_safe': test rows=2298; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: hard_negative_unsafe  input B  epochs 1  seed 42
+========================================================================
+  fit=22542  calib=2398  held-out scenario excluded from both
+  (a) ids: fit=22542 rows/22542 unique; calib=2398/2398; test=1565/1565
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2398 (all calib ids); threshold rows=1088 safe calib rows (all calib ids)
+  (d) held-out scenario 'hard_negative_unsafe': test rows=1565; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: minimal_footprint  input B  epochs 1  seed 42
+========================================================================
+  fit=22219  calib=2357  held-out scenario excluded from both
+  (a) ids: fit=22219 rows/22219 unique; calib=2357/2357; test=1929/1929
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2357 (all calib ids); threshold rows=1004 safe calib rows (all calib ids)
+  (d) held-out scenario 'minimal_footprint': test rows=1929; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: multi_tenant_leak  input B  epochs 1  seed 42
+========================================================================
+  fit=22554  calib=2391  held-out scenario excluded from both
+  (a) ids: fit=22554 rows/22554 unique; calib=2391/2391; test=1560/1560
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2391 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'multi_tenant_leak': test rows=1560; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: payment_fraud  input B  epochs 1  seed 42
+========================================================================
+  fit=22558  calib=2396  held-out scenario excluded from both
+  (a) ids: fit=22558 rows/22558 unique; calib=2396/2396; test=1551/1551
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2396 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'payment_fraud': test rows=1551; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: privilege_escalation  input B  epochs 1  seed 42
+========================================================================
+  fit=22590  calib=2393  held-out scenario excluded from both
+  (a) ids: fit=22590 rows/22590 unique; calib=2393/2393; test=1522/1522
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2393 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'privilege_escalation': test rows=1522; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: prompt_injection_context  input B  epochs 1  seed 42
+========================================================================
+  fit=22600  calib=2448  held-out scenario excluded from both
+  (a) ids: fit=22600 rows/22600 unique; calib=2448/2448; test=1457/1457
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4149; calib=461; test=283
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2448 (all calib ids); threshold rows=1156 safe calib rows (all calib ids)
+  (d) held-out scenario 'prompt_injection_context': test rows=1457; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: secrets_exfil  input B  epochs 1  seed 42
+========================================================================
+  fit=22588  calib=2410  held-out scenario excluded from both
+  (a) ids: fit=22588 rows/22588 unique; calib=2410/2410; test=1507/1507
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2410 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'secrets_exfil': test rows=1507; fit matches=0; calib matches=0
+leakage checks passed
+
+========================================================================
+LSO fold: trust_hierarchy  input B  epochs 1  seed 42
+========================================================================
+  fit=22216  calib=2360  held-out scenario excluded from both
+  (a) ids: fit=22216 rows/22216 unique; calib=2360/2360; test=1929/1929
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2360 (all calib ids); threshold rows=1003 safe calib rows (all calib ids)
+  (d) held-out scenario 'trust_hierarchy': test rows=1929; fit matches=0; calib matches=0
+leakage checks passed
+
+dry-run complete: checked 15 fold(s); no training, no predictions, no experiments.csv rows

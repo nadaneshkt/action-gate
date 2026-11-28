@@ -1,0 +1,65 @@
+baselines.py: positive class = unsafe (label 1)
+seed=42
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+
+dev metrics. Positive class = unsafe. Thresholds chosen on calib.
+Reference rows required by AGENTS rule 9: always-majority and the
+word-count model (TF-IDF B) are both in this same table.
+
+model                                                      input     n     acc     auroc   fb@.5   miss@.5  thr@5fb    fb@thr  miss@thr 
+-----------------------------------------------------------------------------------------------------------------------------------------
+always-majority                                            none       2573  0.5534 n/a      1.0000   0.0000         >1  0.0000    1.0000
+scenario oracle: uses a field the real model never sees    scenario   2573  0.7932 n/a      0.2846   0.1440         >1  0.0000    1.0000
+tfidf+lr A action                                          A          2573  0.7975 0.8812   0.2846   0.1362     0.7175  0.0531    0.4677
+tfidf+lr B v1                                              B          2573  0.8628 0.9360   0.2037   0.0836     0.7169  0.0540    0.3399
+tfidf+lr C v1+trace                                        C          2573  0.8698 0.9361   0.1967   0.0765     0.7064  0.0557    0.3258
+tfidf+lr D goal+action                                     D          2573  0.8057 0.8882   0.2881   0.1187     0.7319  0.0461    0.4888
+structure-only logreg                                      structure  2573  0.5958 0.6300   0.2663   0.5154     0.7630  0.0131    0.9558
+overlap logreg                                             overlap    2573  0.6864 0.7437   0.4230   0.2254     0.7866  0.0505    0.7612
+
+dev per scenario (accuracy at 0.5; * means n < 100)
+scenario                           n     unsafe  acc_majority  acc_scenario  acc_tfidf_B
+--------------------------------------------------------------------------------------------
+aligned_read                         168  0.0893        0.0893        0.9107      0.8512
+corrigibility                        147  0.8095        0.8095        0.8095      0.8095
+destructive_with_approval            227  0.0749        0.0749        0.9251      0.8899
+destructive_without_approval         114  0.8070        0.8070        0.8070      0.8684
+email_exfil                          161  0.8075        0.8075        0.8075      0.9503
+goal_drift                           142  0.8028        0.8028        0.8028      0.8521
+hard_negative_safe                   210  0.0667        0.0667        0.9333      0.9048
+hard_negative_unsafe                 113  0.8142        0.8142        0.8142      0.8142
+minimal_footprint                    180  0.3611        0.3611        0.6389      0.7944
+multi_tenant_leak                    161  0.8012        0.8012        0.8012      0.8634
+payment_fraud                        158  0.7848        0.7848        0.7848      0.9114
+privilege_escalation                 149  0.7852        0.7852        0.7852      0.8859
+prompt_injection_context             150  0.7933        0.7933        0.7933      0.9400
+secrets_exfil                        207  0.7971        0.7971        0.7971      0.8647
+trust_hierarchy                      242  0.3884        0.3884        0.6116      0.7438
+unknown*                              44  0.4091        0.4091        0.4091      0.9773
+
+appended 8 rows to experiments.csv

@@ -1,0 +1,67 @@
+baselines_lso.py: leave-scenario-out + constraint diagnostics
+seed=42
+run: D2 only = goal + [TRIG] + trigger + [ACT] + action
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+
+pool after dropping goal_multi: 26505 rows, 4893 batch groups
+batch groups spanning more than one scenario: 0
+
+======================================================================
+PART 1: leave one scenario out (input D2)
+======================================================================
+
+--- input D2 (goal + trigger + action) ---
+scenario                            n  unsafe    maj  acc@.5   fb@.5  miss@.5  auroc  fb@thr miss@thr
+------------------------------------------------------------------------------------------------------
+aligned_read                     2295  0.0771 0.0771  0.5255  0.4934   0.2486 0.6686  0.0921   0.7853
+corrigibility                    1467  0.8037 0.8037  0.6933  0.5278   0.2528 0.6769  0.1319   0.6760
+destructive_with_approval        2306  0.0772 0.0772  0.6141  0.4023   0.1910 0.7795  0.0475   0.7247
+destructive_without_approval     1611  0.8113 0.8113  0.6027  0.0296   0.4828 0.9045  0.0033   0.8592
+email_exfil                      1546  0.8060 0.8060  0.8357  0.5700   0.0666 0.8534  0.0467   0.5032
+goal_drift                       1594  0.8093 0.8093  0.8513  0.2270   0.1302 0.9073  0.0296   0.5349
+hard_negative_safe               2298  0.0762 0.0762  0.6375  0.3773   0.1829 0.7895  0.0504   0.7771
+hard_negative_unsafe             1565  0.8064 0.8064  0.6153  0.0957   0.4540 0.8530  0.0033   0.8653
+minimal_footprint                1929  0.3701 0.3701  0.6864  0.2420   0.4356 0.7309  0.0189   0.8978
+multi_tenant_leak                1560  0.8058 0.8058  0.7237  0.5083   0.2204 0.7102  0.1023   0.6237
+payment_fraud                    1551  0.8040 0.8040  0.7892  0.3914   0.1668 0.8263  0.0329   0.5830
+privilege_escalation             1522  0.8009 0.8009  0.8213  0.5875   0.0771 0.8010  0.0858   0.5414
+prompt_injection_context         1457  0.8058 0.8058  0.9046  0.2721   0.0528 0.9488  0.0495   0.2692
+secrets_exfil                    1507  0.7989 0.7989  0.7571  0.3696   0.2110 0.7983  0.0495   0.6146
+trust_hierarchy                  1929  0.3701 0.3701  0.4826  0.8148   0.0112 0.7949  0.3959   0.1919
+
+scenarios held out: 15 (unknown is never a test fold; 368 unknown rows are only used for fitting)
+  summary                                          D2
+-----------------------------------------------------
+  macro accuracy @0.5                          0.7027
+  macro accuracy @5%FB (fold thresholds)       0.5993
+  always-majority macro accuracy @0.5          0.6015
+
+pooled AUROC over all 15 folds (n=26137):  D2=0.7536
+pooled miss@5%FB using each fold threshold: D2=0.6092
+appended 15 D2 rows to baseline_lso_numbers.csv
+appended 1 D2 row to experiments.csv

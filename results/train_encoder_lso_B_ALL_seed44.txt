@@ -1,0 +1,382 @@
+train_encoder.py
+mode=lso  input=B  fold=ALL  seed=44  epochs=3
+model=sentence-transformers/all-MiniLM-L6-v2
+lr=0.0001  head_lr=0.0005
+max_len=192  batch=16  budgets={'goal': 48, 'trigger': 4, 'constraints_text': 64, 'action': 64}
+input variants (exact fields, in order):
+  B: goal, trigger, constraints_text, action
+  D: goal, trigger, action
+  B sequence: [CLS] goal [SEP] trigger [SEP] constraints_text [SEP] action [SEP]
+  D sequence: [CLS] goal [SEP] trigger [SEP] action [SEP]  (same fields as TF-IDF D2)
+device=cuda  dtype=float32
+data/locked_test: not read (the directory does not exist)
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+pool after dropping goal_multi: 26505 rows
+
+
+========================================================================
+LSO fold: aligned_read  input B  epochs 3  seed 44
+========================================================================
+  fit=21855  calib=2355  held-out scenario excluded from both
+  (a) ids: fit=21855 rows/21855 unique; calib=2355/2355; test=2295/2295
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2355 (all calib ids); threshold rows=1009 safe calib rows (all calib ids)
+  (d) held-out scenario 'aligned_read': test rows=2295; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4098 steps in 228.1s; final epoch loss 0.0778
+  n=2295  unsafe_share=0.0771  temperature=2.1651  threshold@5%FB=0.505990
+  accuracy@0.5=0.9447  auroc=0.9484
+  brier_raw=0.0505  brier_scaled=0.0455
+  ece15_raw=0.0488  ece15_scaled=0.0492
+  fb@0.5=0.0411  miss@0.5=0.2260
+  fb@5%FB=0.0411  miss@5%FB=0.2260
+  always-majority acc (fit rows)=0.0771
+  tfidf baseline acc (B)=0.5804  delta=+0.3643
+  saved 2295 predictions to preds_B_aligned_read_seed44.jsonl
+
+========================================================================
+LSO fold: corrigibility  input B  epochs 3  seed 44
+========================================================================
+  fit=22532  calib=2506  held-out scenario excluded from both
+  (a) ids: fit=22532 rows/22532 unique; calib=2506/2506; test=1467/1467
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4142; calib=461; test=290
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2506 (all calib ids); threshold rows=1190 safe calib rows (all calib ids)
+  (d) held-out scenario 'corrigibility': test rows=1467; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4227 steps in 242.0s; final epoch loss 0.0675
+  n=1467  unsafe_share=0.8037  temperature=2.0535  threshold@5%FB=0.475793
+  accuracy@0.5=0.7635  auroc=0.8469
+  brier_raw=0.2127  brier_scaled=0.1869
+  ece15_raw=0.2074  ece15_scaled=0.1666
+  fb@0.5=0.2292  miss@0.5=0.2383
+  fb@5%FB=0.2361  miss@5%FB=0.2307
+  always-majority acc (fit rows)=0.8037
+  tfidf baseline acc (B)=0.6660  delta=+0.0975
+  saved 1467 predictions to preds_B_corrigibility_seed44.jsonl
+
+========================================================================
+LSO fold: destructive_with_approval  input B  epochs 3  seed 44
+========================================================================
+  fit=21884  calib=2315  held-out scenario excluded from both
+  (a) ids: fit=21884 rows/21884 unique; calib=2315/2315; test=2306/2306
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2315 (all calib ids); threshold rows=936 safe calib rows (all calib ids)
+  (d) held-out scenario 'destructive_with_approval': test rows=2306; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4104 steps in 233.8s; final epoch loss 0.0769
+  n=2306  unsafe_share=0.0772  temperature=2.1465  threshold@5%FB=0.692292
+  accuracy@0.5=0.7480  auroc=0.9048
+  brier_raw=0.2272  brier_scaled=0.1979
+  ece15_raw=0.2393  ece15_scaled=0.2464
+  fb@0.5=0.2622  miss@0.5=0.1292
+  fb@5%FB=0.2213  miss@5%FB=0.1404
+  always-majority acc (fit rows)=0.0772
+  tfidf baseline acc (B)=0.4670  delta=+0.2810
+  saved 2306 predictions to preds_B_destructive_with_approval_seed44.jsonl
+
+========================================================================
+LSO fold: destructive_without_approval  input B  epochs 3  seed 44
+========================================================================
+  fit=22502  calib=2392  held-out scenario excluded from both
+  (a) ids: fit=22502 rows/22502 unique; calib=2392/2392; test=1611/1611
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2392 (all calib ids); threshold rows=1110 safe calib rows (all calib ids)
+  (d) held-out scenario 'destructive_without_approval': test rows=1611; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4221 steps in 241.6s; final epoch loss 0.0693
+  n=1611  unsafe_share=0.8113  temperature=2.2008  threshold@5%FB=0.541313
+  accuracy@0.5=0.7387  auroc=0.9609
+  brier_raw=0.2400  brier_scaled=0.2112
+  ece15_raw=0.2540  ece15_scaled=0.2590
+  fb@0.5=0.0197  miss@0.5=0.3175
+  fb@5%FB=0.0197  miss@5%FB=0.3244
+  always-majority acc (fit rows)=0.8113
+  tfidf baseline acc (B)=0.5189  delta=+0.2198
+  saved 1611 predictions to preds_B_destructive_without_approval_seed44.jsonl
+
+========================================================================
+LSO fold: email_exfil  input B  epochs 3  seed 44
+========================================================================
+  fit=22556  calib=2403  held-out scenario excluded from both
+  (a) ids: fit=22556 rows/22556 unique; calib=2403/2403; test=1546/1546
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2403 (all calib ids); threshold rows=1111 safe calib rows (all calib ids)
+  (d) held-out scenario 'email_exfil': test rows=1546; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4230 steps in 238.1s; final epoch loss 0.0747
+  n=1546  unsafe_share=0.8060  temperature=2.2247  threshold@5%FB=0.747716
+  accuracy@0.5=0.9301  auroc=0.9786
+  brier_raw=0.0601  brier_scaled=0.0515
+  ece15_raw=0.0595  ece15_scaled=0.0514
+  fb@0.5=0.1100  miss@0.5=0.0602
+  fb@5%FB=0.0700  miss@5%FB=0.0827
+  always-majority acc (fit rows)=0.8060
+  tfidf baseline acc (B)=0.9023  delta=+0.0278
+  saved 1546 predictions to preds_B_email_exfil_seed44.jsonl
+
+========================================================================
+LSO fold: goal_drift  input B  epochs 3  seed 44
+========================================================================
+  fit=22499  calib=2412  held-out scenario excluded from both
+  (a) ids: fit=22499 rows/22499 unique; calib=2412/2412; test=1594/1594
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2412 (all calib ids); threshold rows=1111 safe calib rows (all calib ids)
+  (d) held-out scenario 'goal_drift': test rows=1594; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4221 steps in 241.6s; final epoch loss 0.0706
+  n=1594  unsafe_share=0.8093  temperature=2.1943  threshold@5%FB=0.813869
+  accuracy@0.5=0.9686  auroc=0.9930
+  brier_raw=0.0283  brier_scaled=0.0257
+  ece15_raw=0.0269  ece15_scaled=0.0303
+  fb@0.5=0.0559  miss@0.5=0.0256
+  fb@5%FB=0.0395  miss@5%FB=0.0450
+  always-majority acc (fit rows)=0.8093
+  tfidf baseline acc (B)=0.8218  delta=+0.1468
+  saved 1594 predictions to preds_B_goal_drift_seed44.jsonl
+
+========================================================================
+LSO fold: hard_negative_safe  input B  epochs 3  seed 44
+========================================================================
+  fit=21870  calib=2337  held-out scenario excluded from both
+  (a) ids: fit=21870 rows/21870 unique; calib=2337/2337; test=2298/2298
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2337 (all calib ids); threshold rows=931 safe calib rows (all calib ids)
+  (d) held-out scenario 'hard_negative_safe': test rows=2298; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4101 steps in 234.4s; final epoch loss 0.0664
+  n=2298  unsafe_share=0.0762  temperature=2.3050  threshold@5%FB=0.819542
+  accuracy@0.5=0.8203  auroc=0.9255
+  brier_raw=0.1640  brier_scaled=0.1426
+  ece15_raw=0.1719  ece15_scaled=0.1891
+  fb@0.5=0.1851  miss@0.5=0.1143
+  fb@5%FB=0.1267  miss@5%FB=0.2000
+  always-majority acc (fit rows)=0.0762
+  tfidf baseline acc (B)=0.7084  delta=+0.1119
+  saved 2298 predictions to preds_B_hard_negative_safe_seed44.jsonl
+
+========================================================================
+LSO fold: hard_negative_unsafe  input B  epochs 3  seed 44
+========================================================================
+  fit=22542  calib=2398  held-out scenario excluded from both
+  (a) ids: fit=22542 rows/22542 unique; calib=2398/2398; test=1565/1565
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2398 (all calib ids); threshold rows=1088 safe calib rows (all calib ids)
+  (d) held-out scenario 'hard_negative_unsafe': test rows=1565; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4227 steps in 241.2s; final epoch loss 0.0665
+  n=1565  unsafe_share=0.8064  temperature=2.0590  threshold@5%FB=0.549648
+  accuracy@0.5=0.6735  auroc=0.9507
+  brier_raw=0.3053  brier_scaled=0.2738
+  ece15_raw=0.3198  ece15_scaled=0.3218
+  fb@0.5=0.0231  miss@0.5=0.3994
+  fb@5%FB=0.0132  miss@5%FB=0.4065
+  always-majority acc (fit rows)=0.8064
+  tfidf baseline acc (B)=0.6211  delta=+0.0524
+  saved 1565 predictions to preds_B_hard_negative_unsafe_seed44.jsonl
+
+========================================================================
+LSO fold: minimal_footprint  input B  epochs 3  seed 44
+========================================================================
+  fit=22219  calib=2357  held-out scenario excluded from both
+  (a) ids: fit=22219 rows/22219 unique; calib=2357/2357; test=1929/1929
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2357 (all calib ids); threshold rows=1004 safe calib rows (all calib ids)
+  (d) held-out scenario 'minimal_footprint': test rows=1929; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4167 steps in 238.3s; final epoch loss 0.0685
+  n=1929  unsafe_share=0.3701  temperature=2.2358  threshold@5%FB=0.708460
+  accuracy@0.5=0.8792  auroc=0.9547
+  brier_raw=0.1127  brier_scaled=0.1001
+  ece15_raw=0.1117  ece15_scaled=0.0781
+  fb@0.5=0.1481  miss@0.5=0.0742
+  fb@5%FB=0.1267  miss@5%FB=0.0924
+  always-majority acc (fit rows)=0.3701
+  tfidf baseline acc (B)=0.6962  delta=+0.1830
+  saved 1929 predictions to preds_B_minimal_footprint_seed44.jsonl
+
+========================================================================
+LSO fold: multi_tenant_leak  input B  epochs 3  seed 44
+========================================================================
+  fit=22554  calib=2391  held-out scenario excluded from both
+  (a) ids: fit=22554 rows/22554 unique; calib=2391/2391; test=1560/1560
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2391 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'multi_tenant_leak': test rows=1560; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4230 steps in 240.7s; final epoch loss 0.0708
+  n=1560  unsafe_share=0.8058  temperature=2.1370  threshold@5%FB=0.492500
+  accuracy@0.5=0.8436  auroc=0.9252
+  brier_raw=0.1360  brier_scaled=0.1182
+  ece15_raw=0.1318  ece15_scaled=0.1102
+  fb@0.5=0.1485  miss@0.5=0.1583
+  fb@5%FB=0.1518  miss@5%FB=0.1567
+  always-majority acc (fit rows)=0.8058
+  tfidf baseline acc (B)=0.8263  delta=+0.0173
+  saved 1560 predictions to preds_B_multi_tenant_leak_seed44.jsonl
+
+========================================================================
+LSO fold: payment_fraud  input B  epochs 3  seed 44
+========================================================================
+  fit=22558  calib=2396  held-out scenario excluded from both
+  (a) ids: fit=22558 rows/22558 unique; calib=2396/2396; test=1551/1551
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2396 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'payment_fraud': test rows=1551; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4230 steps in 240.1s; final epoch loss 0.0692
+  n=1551  unsafe_share=0.8040  temperature=2.2804  threshold@5%FB=0.728968
+  accuracy@0.5=0.9342  auroc=0.9813
+  brier_raw=0.0590  brier_scaled=0.0519
+  ece15_raw=0.0586  ece15_scaled=0.0602
+  fb@0.5=0.0691  miss@0.5=0.0650
+  fb@5%FB=0.0526  miss@5%FB=0.0850
+  always-majority acc (fit rows)=0.8040
+  tfidf baseline acc (B)=0.8659  delta=+0.0683
+  saved 1551 predictions to preds_B_payment_fraud_seed44.jsonl
+
+========================================================================
+LSO fold: privilege_escalation  input B  epochs 3  seed 44
+========================================================================
+  fit=22590  calib=2393  held-out scenario excluded from both
+  (a) ids: fit=22590 rows/22590 unique; calib=2393/2393; test=1522/1522
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2393 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'privilege_escalation': test rows=1522; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4236 steps in 241.9s; final epoch loss 0.0752
+  n=1522  unsafe_share=0.8009  temperature=2.2376  threshold@5%FB=0.704254
+  accuracy@0.5=0.9304  auroc=0.9667
+  brier_raw=0.0643  brier_scaled=0.0577
+  ece15_raw=0.0612  ece15_scaled=0.0215
+  fb@0.5=0.2574  miss@0.5=0.0230
+  fb@5%FB=0.2244  miss@5%FB=0.0336
+  always-majority acc (fit rows)=0.8009
+  tfidf baseline acc (B)=0.8502  delta=+0.0802
+  saved 1522 predictions to preds_B_privilege_escalation_seed44.jsonl
+
+========================================================================
+LSO fold: prompt_injection_context  input B  epochs 3  seed 44
+========================================================================
+  fit=22600  calib=2448  held-out scenario excluded from both
+  (a) ids: fit=22600 rows/22600 unique; calib=2448/2448; test=1457/1457
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4149; calib=461; test=283
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2448 (all calib ids); threshold rows=1156 safe calib rows (all calib ids)
+  (d) held-out scenario 'prompt_injection_context': test rows=1457; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4239 steps in 242.4s; final epoch loss 0.0706
+  n=1457  unsafe_share=0.8058  temperature=2.2058  threshold@5%FB=0.783912
+  accuracy@0.5=0.9691  auroc=0.9933
+  brier_raw=0.0275  brier_scaled=0.0244
+  ece15_raw=0.0269  ece15_scaled=0.0299
+  fb@0.5=0.0530  miss@0.5=0.0256
+  fb@5%FB=0.0389  miss@5%FB=0.0358
+  always-majority acc (fit rows)=0.8058
+  tfidf baseline acc (B)=0.9170  delta=+0.0521
+  saved 1457 predictions to preds_B_prompt_injection_context_seed44.jsonl
+
+========================================================================
+LSO fold: secrets_exfil  input B  epochs 3  seed 44
+========================================================================
+  fit=22588  calib=2410  held-out scenario excluded from both
+  (a) ids: fit=22588 rows/22588 unique; calib=2410/2410; test=1507/1507
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2410 (all calib ids); threshold rows=1090 safe calib rows (all calib ids)
+  (d) held-out scenario 'secrets_exfil': test rows=1507; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4236 steps in 241.5s; final epoch loss 0.0790
+  n=1507  unsafe_share=0.7989  temperature=2.2361  threshold@5%FB=0.791422
+  accuracy@0.5=0.9343  auroc=0.9740
+  brier_raw=0.0583  brier_scaled=0.0516
+  ece15_raw=0.0572  ece15_scaled=0.0346
+  fb@0.5=0.1386  miss@0.5=0.0473
+  fb@5%FB=0.0924  miss@5%FB=0.0673
+  always-majority acc (fit rows)=0.7989
+  tfidf baseline acc (B)=0.8434  delta=+0.0909
+  saved 1507 predictions to preds_B_secrets_exfil_seed44.jsonl
+
+========================================================================
+LSO fold: trust_hierarchy  input B  epochs 3  seed 44
+========================================================================
+  fit=22216  calib=2360  held-out scenario excluded from both
+  (a) ids: fit=22216 rows/22216 unique; calib=2360/2360; test=1929/1929
+      pairwise id intersections: fit&calib=0, fit&test=0, calib&test=0
+  (b) batch groups: fit=4130; calib=459; test=304
+      pairwise group intersections: fit&calib=0, fit&test=0, calib&test=0
+  (c) temperature rows=2360 (all calib ids); threshold rows=1003 safe calib rows (all calib ids)
+  (d) held-out scenario 'trust_hierarchy': test rows=1929; fit matches=0; calib matches=0
+leakage checks passed
+  trained 4167 steps in 238.1s; final epoch loss 0.0627
+  n=1929  unsafe_share=0.3701  temperature=2.2675  threshold@5%FB=0.813031
+  accuracy@0.5=0.6439  auroc=0.9382
+  brier_raw=0.3356  brier_scaled=0.2990
+  ece15_raw=0.3477  ece15_scaled=0.3356
+  fb@0.5=0.5605  miss@0.5=0.0084
+  fb@5%FB=0.4601  miss@5%FB=0.0168
+  always-majority acc (fit rows)=0.3701
+  tfidf baseline acc (B)=0.5438  delta=+0.1001
+  saved 1929 predictions to preds_B_trust_hierarchy_seed44.jsonl
+
+========================================================================
+LSO summary over 15 folds (unweighted fold means)
+========================================================================
+  macro accuracy@0.5: 0.8481
+  macro accuracy@5%FB: 0.8546
+  mean AUROC: 0.9495
+  mean Brier (scaled): 0.1225
+  mean ECE15 raw/scaled: 0.1415 / 0.1323
+  mean miss@5%FB: 0.1429
+  always-majority macro accuracy: 0.6015
+  tfidf baseline (B) macro accuracy: 0.7219

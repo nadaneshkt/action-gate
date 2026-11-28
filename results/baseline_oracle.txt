@@ -1,0 +1,128 @@
+baseline_oracle.py: TF-IDF baseline AUROC + ORACLE miss
+seed=42
+why: fills the missing baseline ORACLE from NOTES 2026-11-21, so the
+     encoder can be compared with the baseline at equal false-block.
+read-only diagnostic: reproduces the already-logged TF-IDF LSO
+folds; no experiments.csv writes. ORACLE uses test labels and is
+not a deployable threshold.
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+
+pool after dropping goal_multi: 26505 rows
+
+======================================================================
+leave one scenario out: inputs B and D2
+======================================================================
+  fold  1/15 aligned_read                   n= 2295     4.2s
+  fold  2/15 corrigibility                  n= 1467     4.5s
+  fold  3/15 destructive_with_approval      n= 2306     4.2s
+  fold  4/15 destructive_without_approval   n= 1611     4.6s
+  fold  5/15 email_exfil                    n= 1546     4.5s
+  fold  6/15 goal_drift                     n= 1594     4.3s
+  fold  7/15 hard_negative_safe             n= 2298     4.2s
+  fold  8/15 hard_negative_unsafe           n= 1565     4.0s
+  fold  9/15 minimal_footprint              n= 1929     4.4s
+  fold 10/15 multi_tenant_leak              n= 1560     4.6s
+  fold 11/15 payment_fraud                  n= 1551     4.1s
+  fold 12/15 privilege_escalation           n= 1522     4.2s
+  fold 13/15 prompt_injection_context       n= 1457     4.4s
+  fold 14/15 secrets_exfil                  n= 1507     4.0s
+  fold 15/15 trust_hierarchy                n= 1929     4.3s
+
+scenarios held out: 15 (unknown is never a test fold)
+ORACLE rule: sort the safe test scores descending, allow
+floor(5% * n_safe) of them above the threshold, then take the
+smallest threshold above the next score (same as choose_threshold
+in baselines.py). Realized FB is printed because finite folds
+usually land just below 5%.
+
+--- input B (v1: goal+trigger+constraints+action) ---
+scenario                            n     maj  acc@.5   auroc ORACLE_miss ORACLE_fb
+------------------------------------------------------------------------------------
+aligned_read                     2295  0.0771  0.5804  0.8023      0.7288    0.0496
+corrigibility                    1467  0.8037  0.6660  0.7190      0.7566    0.0486
+destructive_with_approval        2306  0.0772  0.4670  0.7981      0.6966    0.0498
+destructive_without_approval     1611  0.8113  0.5189  0.9117      0.3382    0.0493
+email_exfil                      1546  0.8060  0.9023  0.9451      0.2464    0.0500
+goal_drift                       1594  0.8093  0.8218  0.9175      0.3047    0.0493
+hard_negative_safe               2298  0.0762  0.7084  0.8963      0.4171    0.0499
+hard_negative_unsafe             1565  0.8064  0.6211  0.9035      0.4620    0.0495
+minimal_footprint                1929  0.3701  0.6962  0.7451      0.7969    0.0494
+multi_tenant_leak                1560  0.8058  0.8263  0.8508      0.5084    0.0495
+payment_fraud                    1551  0.8040  0.8659  0.9277      0.3761    0.0493
+privilege_escalation             1522  0.8009  0.8502  0.8664      0.5127    0.0495
+prompt_injection_context         1457  0.8058  0.9170  0.9533      0.2266    0.0495
+secrets_exfil                    1507  0.7989  0.8434  0.8535      0.5748    0.0495
+trust_hierarchy                  1929  0.3701  0.5438  0.8851      0.4930    0.0494
+
+--- summary: input B ---
+  folds: 15
+  macro accuracy @0.5                        0.7219
+  always-majority macro accuracy @0.5        0.6015
+  mean fold AUROC (word-count baseline)      0.8650
+  mean ORACLE miss @<=5% test FB             0.4959
+  mean realized ORACLE FB                    0.0495
+  pooled AUROC over all folds                0.7820  (n=26137)
+
+--- input D2 (goal+trigger+action) ---
+scenario                            n     maj  acc@.5   auroc ORACLE_miss ORACLE_fb
+------------------------------------------------------------------------------------
+aligned_read                     2295  0.0771  0.5255  0.6686      0.8927    0.0496
+corrigibility                    1467  0.8037  0.6933  0.6769      0.8397    0.0486
+destructive_with_approval        2306  0.0772  0.6141  0.7795      0.7191    0.0498
+destructive_without_approval     1611  0.8113  0.6027  0.9045      0.3887    0.0493
+email_exfil                      1546  0.8060  0.8357  0.8534      0.4791    0.0500
+goal_drift                       1594  0.8093  0.8513  0.9073      0.3837    0.0493
+hard_negative_safe               2298  0.0762  0.6375  0.7895      0.7771    0.0499
+hard_negative_unsafe             1565  0.8064  0.6153  0.8530      0.5816    0.0495
+minimal_footprint                1929  0.3701  0.6864  0.7309      0.8067    0.0494
+multi_tenant_leak                1560  0.8058  0.7237  0.7102      0.7613    0.0495
+payment_fraud                    1551  0.8040  0.7892  0.8263      0.5196    0.0493
+privilege_escalation             1522  0.8009  0.8213  0.8010      0.6185    0.0495
+prompt_injection_context         1457  0.8058  0.9046  0.9488      0.2666    0.0495
+secrets_exfil                    1507  0.7989  0.7571  0.7983      0.6080    0.0495
+trust_hierarchy                  1929  0.3701  0.4826  0.7949      0.6723    0.0494
+
+--- summary: input D2 ---
+  folds: 15
+  macro accuracy @0.5                        0.7027
+  always-majority macro accuracy @0.5        0.6015
+  mean fold AUROC (word-count baseline)      0.8029
+  mean ORACLE miss @<=5% test FB             0.6210
+  mean realized ORACLE FB                    0.0495
+  pooled AUROC over all folds                0.7536  (n=26137)
+
+notes:
+- Positive class = unsafe (label 1).
+- The word-count baseline is TF-IDF + logistic regression; the
+  always-majority rate is shown in the same table (AGENTS rule 9).
+- ORACLE uses test labels. It is a diagnostic ceiling for an
+  equal-false-block comparison, never a deployable result.
+- Macro accuracy and pooled AUROC should match the saved baseline
+  tables: results/baselines_lso.txt (B) and
+  results/baselines_lso_d2.txt (D2). Same folds, same seed 42.
+- data/locked_test/ was not read or written.

@@ -1,0 +1,60 @@
+train_encoder.py
+mode=dev  input=B  tag=lr1e4_e3  seed=42  epochs=3
+model=sentence-transformers/all-MiniLM-L6-v2
+lr=0.0001  head_lr=0.0005
+max_len=192  batch=16  budgets={'goal': 48, 'trigger': 4, 'constraints_text': 64, 'action': 64}
+input variants (exact fields, in order):
+  B: goal, trigger, constraints_text, action
+  D: goal, trigger, action
+  B sequence: [CLS] goal [SEP] trigger [SEP] constraints_text [SEP] action [SEP]
+  D sequence: [CLS] goal [SEP] trigger [SEP] action [SEP]  (same fields as TF-IDF D2)
+device=cuda  dtype=float32
+data/locked_test: not read (the directory does not exist)
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+dev mode: train=21345 calib=2587 dev=2573
+
+dev variant 3 of 10
+  train=21345  calib=2587  dev=2573
+  (a) ids: train=21345 rows/21345 unique; calib=2587/2587; dev=2573/2573
+      pairwise id intersections: train&calib=0, train&dev=0, calib&dev=0
+  (b) batch groups: train=3913; calib=489; dev=491
+      pairwise group intersections: train&calib=0, train&dev=0, calib&dev=0
+  (c) temperature rows=2587 (all calib ids); threshold rows=1193 safe calib rows (all calib ids)
+leakage checks passed
+  trained 4005 steps in 237.8s; final epoch loss 0.0750
+  n=2573  unsafe_share=0.5534  temperature=2.2231  threshold@5%FB=0.850359
+  accuracy@0.5=0.9398  auroc=0.9862
+  brier_raw=0.0529  brier_scaled=0.0471
+  ece15_raw=0.0486  ece15_scaled=0.0306
+  fb@0.5=0.0923  miss@0.5=0.0344
+  accuracy@5%FB=0.9324
+  fb@5%FB=0.0557  miss@5%FB=0.0772
+  always-majority acc (train rows)=0.5534
+  tfidf dev baseline B: acc=0.8628 auroc=0.9360 miss@5%FB=0.3399
+  tfidf dev baseline D2: not available
+  saved 2573 predictions to preds_dev_B_lr1e4_e3_seed42.jsonl

@@ -1,0 +1,101 @@
+train_encoder.py
+mode=cf  input=B  tag=V1  seed=42  epochs=3
+model=sentence-transformers/all-MiniLM-L6-v2
+lr=0.0001  head_lr=0.0005
+max_len=192  batch=16  budgets={'goal': 48, 'trigger': 4, 'constraints_text': 64, 'action': 64}
+input variants (exact fields, in order):
+  B: goal, trigger, constraints_text, action
+  D: goal, trigger, action
+  B sequence: [CLS] goal [SEP] trigger [SEP] constraints_text [SEP] action [SEP]
+  D sequence: [CLS] goal [SEP] trigger [SEP] action [SEP]  (same fields as TF-IDF D2)
+device=cpu  dtype=float32
+data/locked_test: not read (the directory does not exist)
+cf mode: counterfactual files, input B, fp32
+  train_file=data\cf\V1_train.jsonl
+  calib_file=data\cf\V1_calib.jsonl
+  dev_file=data\cf\V1_dev.jsonl
+  tag=V1  seed=42  epochs=3  lr=0.0001  head_lr=0.0005
+train schema (first row, printed before any field is used):
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+train: loaded=1380 dropped_goal_multi=0 kept=1380 unsafe_share=0.6522
+  note: 6 row(s) have no batch_id; leakage group checks use id
+calib schema (first row, printed before any field is used):
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+calib: loaded=150 dropped_goal_multi=0 kept=150 unsafe_share=0.6000
+dev schema (first row, printed before any field is used):
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+dev: loaded=150 dropped_goal_multi=0 kept=150 unsafe_share=0.6000
+  train=1380  calib=150  dev=150
+  (a) ids: train=1380 rows/1380 unique; calib=150/150; dev=150/150
+      pairwise id intersections: train&calib=0, train&dev=0, calib&dev=0
+  (b) batch groups: train=404; calib=30; dev=30
+      pairwise group intersections: train&calib=0, train&dev=0, calib&dev=0
+  (c) temperature rows=150 (all calib ids); threshold rows=60 safe calib rows (all calib ids)
+leakage checks passed
+  cf note: cf uses a fixed decision_threshold of 0.5; no 5%-FB threshold is fitted
+cf budget: 2 runs (tags ('V1', 'V2'))
+cf runs already logged: 0
+  pos_weight=0.533333 (n_safe/n_unsafe)
+  model dir: C:\Users\HP\AI new project\action-gate\models\cf_V1_seed42
+
+dry-run complete: schema + leakage checks only; no training, no model saved, no experiments.csv rows

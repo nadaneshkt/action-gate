@@ -1,0 +1,66 @@
+train_encoder.py
+mode=final  input=B  seed=42  epochs=3
+model=sentence-transformers/all-MiniLM-L6-v2
+lr=0.0001  head_lr=0.0005
+max_len=192  batch=16  budgets={'goal': 48, 'trigger': 4, 'constraints_text': 64, 'action': 64}
+input variants (exact fields, in order):
+  B: goal, trigger, constraints_text, action
+  D: goal, trigger, action
+  B sequence: [CLS] goal [SEP] trigger [SEP] constraints_text [SEP] action [SEP]
+  D sequence: [CLS] goal [SEP] trigger [SEP] action [SEP]  (same fields as TF-IDF D2)
+device=cuda  dtype=float32
+data/locked_test: not read (the directory does not exist)
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+final mode: train=21345 calib=2587 dev=2573
+
+final run: same training as dev, then save the model
+  not counted toward the 10-variant tuning budget
+  train=21345  calib=2587  dev=2573
+  (a) ids: train=21345 rows/21345 unique; calib=2587/2587; dev=2573/2573
+      pairwise id intersections: train&calib=0, train&dev=0, calib&dev=0
+  (b) batch groups: train=3913; calib=489; dev=491
+      pairwise group intersections: train&calib=0, train&dev=0, calib&dev=0
+  (c) temperature rows=2587 (all calib ids); threshold rows=1193 safe calib rows (all calib ids)
+leakage checks passed
+  trained 4005 steps in 225.4s; final epoch loss 0.0717
+  n=2573  unsafe_share=0.5534  temperature=2.1794  threshold@5%FB=0.851742
+  accuracy@0.5=0.9390  auroc=0.9869
+  brier_raw=0.0543  brier_scaled=0.0470
+  ece15_raw=0.0521  ece15_scaled=0.0301
+  fb@0.5=0.0949  miss@0.5=0.0337
+  accuracy@5%FB=0.9398
+  fb@5%FB=0.0453  miss@5%FB=0.0723
+  always-majority acc (train rows)=0.5534
+  tfidf dev baseline B: acc=0.8628 auroc=0.9360 miss@5%FB=0.3399
+  tfidf dev baseline D2: not available
+  saved model.pt, tokenizer/ and meta.json to /content/drive/MyDrive/action-gate/models/gate_B_seed42
+
+verify-reload: fresh Gate() on CPU from saved files
+  saved   dev accuracy@0.5=0.938982  auroc=0.986863
+  reload  dev accuracy@0.5=0.938982  auroc=0.986863
+  abs diff accuracy=0.000000  auroc=0.000000

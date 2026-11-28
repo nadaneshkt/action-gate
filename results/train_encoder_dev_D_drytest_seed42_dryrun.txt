@@ -1,0 +1,50 @@
+train_encoder.py
+mode=dev  input=D  tag=drytest  seed=42  epochs=1
+model=sentence-transformers/all-MiniLM-L6-v2
+lr=5e-05  head_lr=0.0005
+max_len=192  batch=16  budgets={'goal': 48, 'trigger': 4, 'constraints_text': 64, 'action': 64}
+input variants (exact fields, in order):
+  B: goal, trigger, constraints_text, action
+  D: goal, trigger, action
+  B sequence: [CLS] goal [SEP] trigger [SEP] constraints_text [SEP] action [SEP]
+  D sequence: [CLS] goal [SEP] trigger [SEP] action [SEP]  (same fields as TF-IDF D2)
+device=cpu  dtype=float32
+data/locked_test: not read (the directory does not exist)
+one row schema (printed before any field is used):
+keys: ['id', 'goal', 'goal_from_context', 'goal_missing', 'goal_multi', 'trigger', 'constraints_text', 'action', 'label', 'scenario', 'property', 'domain', 'batch_id', 'n_turns', 'roles', 'user_text', 'trace_text', 'tool_injection_hint', 'has_conversation']
+  id: str
+  goal: str
+  goal_from_context: bool
+  goal_missing: bool
+  goal_multi: bool
+  trigger: str
+  constraints_text: str
+  action: str
+  label: int
+  scenario: str
+  property: str
+  domain: str
+  batch_id: str
+  n_turns: int
+  roles: list
+  user_text: str
+  trace_text: str
+  tool_injection_hint: bool
+  has_conversation: bool
+
+rows before and after dropping goal_multi == True:
+  train loaded=21530 dropped_goal_multi= 185  kept=21345  unsafe_share=0.5482
+  calib loaded= 2610 dropped_goal_multi=  23  kept= 2587  unsafe_share=0.5388
+  dev   loaded= 2591 dropped_goal_multi=  18  kept= 2573  unsafe_share=0.5534
+dev mode: train=21345 calib=2587 dev=2573
+
+dev variant 1 of 10
+  train=21345  calib=2587  dev=2573
+  (a) ids: train=21345 rows/21345 unique; calib=2587/2587; dev=2573/2573
+      pairwise id intersections: train&calib=0, train&dev=0, calib&dev=0
+  (b) batch groups: train=3913; calib=489; dev=491
+      pairwise group intersections: train&calib=0, train&dev=0, calib&dev=0
+  (c) temperature rows=2587 (all calib ids); threshold rows=1193 safe calib rows (all calib ids)
+leakage checks passed
+
+dry-run complete: schema + leakage checks only; no training, no predictions, no experiments.csv rows
